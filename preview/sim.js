@@ -358,7 +358,9 @@
         const left = Object.values(db.user.atTables || {}).reduce((a, b) => a + b, 0);
         db.user.bankroll += left; db.user.atTables = {}; persist();
       }
-      if (!db.user || db.token !== m.token) return out({ t: 'needProfile' });
+      // No sign-in in the preview: the first visit makes a player straight away (rename in Profile).
+      if (!db.user) db.user = { id: 'me', email: null, name: 'Player', avatar: withLook(startLook({})), bankroll: START, atTables: {}, stats: { hands: 0, won: 0, biggestPot: 0, net: 0 }, hist: [] };
+      if (!db.token || db.token !== m.token) { db.token = db.token || Math.random().toString(36).slice(2); persist(); out({ t: 'token', token: db.token }); }
       sendMe(); sendCatalog(); out({ t: 'tourneys', list: tm.list(db.user.id) });
     },
     // Preview accounts live only in this browser; the real server hashes passwords and checks them properly.

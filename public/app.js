@@ -1603,7 +1603,7 @@ function tabMe() {
       ${me.admin ? `<button class="lrowbtn" id="p-admin"><div class="lr-txt"><b>Players</b><span>Admin: change looks, give out specials</span></div>${TICON.chev}</button>` : ''}
     </div>
     <p class="fine left">Budgets, cool-offs and identity checks arrive before real money does.</p>
-    <div class="list"><button class="lrowbtn danger" id="p-logout"><div class="lr-txt"><b>Log out</b></div></button></div>`;
+    ${PREVIEW ? '' : '<div class="list"><button class="lrowbtn danger" id="p-logout"><div class="lr-txt"><b>Log out</b></div></button></div>'}`;
   const bind = () => {
     $('#p-edit').onclick = renderProfileEdit;
     $('#p-edit2').onclick = renderProfileEdit;
@@ -1611,7 +1611,7 @@ function tabMe() {
     $('#p-club').onclick = () => renderClub();
     $('#p-wallet').onclick = () => { S.tab = 'wallet'; renderTabs(); };
     $('#period').onchange = e => { S.period = e.target.value; store.set('pokr.period', S.period); renderTabs(); };
-    $('#p-logout').onclick = () => { store.set('pokr.token', ''); S.token = null; S.tab = 'play'; send({ t: 'logout' }); };
+    if ($('#p-logout')) $('#p-logout').onclick = () => { store.set('pokr.token', ''); S.token = null; S.tab = 'play'; send({ t: 'logout' }); };
   };
   return { html, bind };
 }
