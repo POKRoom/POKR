@@ -2561,3 +2561,27 @@ body:not(:has(.tbl)), body:not(:has(.tbl))[data-skin] { background-color: var(--
 @keyframes blindpop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sp-badge.pop, .sp-blind.pop { animation: none; } }
 @media (min-width: 900px) { .sp2 .sp-blind { height: 20px; min-width: 24px; font-size: 9.5px; } }
+
+/* =====================================================================
+   CHIP TOWER v2: a tall slider on every phone. It rises from the action row up the
+   right edge of the table, sized to the screen, instead of being squeezed to the
+   height of the Fold / Call buttons (it was 40px tall).
+   ===================================================================== */
+.turnwrap { position: relative; }
+.turnwrap .tower { position: absolute; right: 0; bottom: 0; width: 62px; height: clamp(170px, 31svh, 280px); padding: 26px 0 30px; z-index: 6; }
+.turnwrap .tw-track { width: 44px; border-radius: 14px; background: rgba(8, 8, 10, .55); border: 1px solid rgba(255, 255, 255, .14); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.turnwrap .tw-thumb { width: 60px; height: 28px; border-radius: 14px; }
+.turnwrap .tw-cap { font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: none; color: rgba(255, 255, 255, .75); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.turnwrap .tw-cap.top { top: 2px; }
+.turnwrap .tw-cap.bot { bottom: 4px; }
+/* the amount rides beside the handle while you drag, so your thumb never hides it */
+.tw-amt { position: absolute; right: calc(100% + 6px); bottom: calc(4px + (100% - 8px) * var(--t, 0)); translate: 0 50%; padding: 6px 10px; border-radius: 10px;
+  background: var(--cream); color: #121212; font: 650 16px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity .12s; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+.tower.up .tw-amt { opacity: 1; }
+.tower.max .tw-amt { background: var(--brass); }
+@media (min-width: 700px) { .turnwrap .tower { height: 240px; } }
+/* keep the tower clear of the lower-right seat: label inside the track, a little shorter */
+.turnwrap .tower { height: clamp(160px, 27svh, 250px); padding-top: 4px; }
+.turnwrap .tw-cap.top { top: 12px; font-size: 11px; z-index: 1; color: rgba(255, 255, 255, .55); }
+.turnwrap .tower.up .tw-cap.top { opacity: 0; }

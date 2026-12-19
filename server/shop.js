@@ -41,8 +41,11 @@ const LIMITS = { minCents: 500, maxDepositCents: 100000 };
 const SETTLE_MS = Number((typeof process !== 'undefined' && process.env && process.env.CASHIER_SETTLE_MS) || 45000); // test mode stand-in for "1-3 business days"
 
 const looks = require('./looks');
+// While Pokr is play money, everyone gets Pro Pass for free. Set PRO_FOR_ALL=0 to turn that off.
+const proForAll = () => !(typeof process !== 'undefined' && process.env && process.env.PRO_FOR_ALL === '0');
 function ensure(u) {
   if (!u.club) u.club = { active: false };
+  if (proForAll() && !u.club.active) u.club = { active: true, free: true, since: Date.now() };
   if (!u.theme) u.theme = 'lounge';
   if (!u.felt) u.felt = 'green';
   if (!Array.isArray(u.ownedAvatars)) u.ownedAvatars = [];
@@ -76,6 +79,7 @@ function club(u, action, now = Date.now()) {
     return { ok: true };
   }
   if (action === 'cancel') {
+    if (u.club.free) return { error: 'Pro Pass is free for everyone right now' };
     if (!u.club.active) return { error: 'You don’t have Pro Pass' };
     u.club = { active: false, endedAt: now };
     if (!canUseTheme(u, u.theme)) u.theme = 'lounge';
@@ -167,7 +171,7 @@ function settle(u, now = Date.now()) {
 function publicEconomy(u) {
   ensure(u);
   return {
-    club: { active: !!u.club.active, renewsAt: u.club.renewsAt || null },
+    club: { active: !!u.club.active, free: !!u.club.free, renewsAt: u.club.renewsAt || null },
     theme: u.theme,
     felt: u.felt,
     ownedAvatars: u.ownedAvatars.slice(),

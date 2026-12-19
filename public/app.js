@@ -1562,7 +1562,7 @@ function tabWallet() {
         <div class="txr"><span class="num ${t.type === 'deposit' ? 'up' : ''}">${t.type === 'deposit' ? '+' : '−'}${money(t.type === 'deposit' ? t.net : t.amount)}</span><span class="pill ${t.status}">${t.status === 'pending' ? 'On the way' : 'Done'}</span></div></div>`).join('')}</div>`
         : '<div class="empty card-empty"><p>No activity yet.</p><p class="sub">Deposits and withdrawals will show up here.</p></div>'}
     </section>
-    <button class="club-banner" id="w-club"><span><span class="lbl">${me.club && me.club.active ? 'Member' : `Pro Pass · ${money(499)}/mo`}</span><b>${me.club && me.club.active ? 'Pro Pass themes & avatars' : 'Unlock themes and avatars'}</b></span>${TICON.chev}</button>
+    <button class="club-banner" id="w-club"><span><span class="lbl">${me.club && me.club.free ? 'Pro Pass · free for everyone' : me.club && me.club.active ? 'Member' : `Pro Pass · ${money(499)}/mo`}</span><b>${me.club && me.club.active ? 'Pro Pass themes & avatars' : 'Unlock themes and avatars'}</b></span>${TICON.chev}</button>
     ${me.canRefill ? '<button class="textbtn" id="refill">Reload play money (back to $1,000)</button>' : ''}`;
   const bind = () => {
     $('#w-dep').onclick = () => renderCashier('deposit');
@@ -1912,13 +1912,13 @@ function renderClub() {
   <div class="page">
     ${pageBar('Pro Pass')}
     <section class="panel club-hero">
-      <span class="lbl">${member ? 'You’re a member' : 'Membership'}</span>
-      <div class="price"><span class="num">${money(C.club.priceCents)}</span><span>/ month</span></div>
+      <span class="lbl">${me.club.free ? 'On for everyone' : member ? 'You’re a member' : 'Membership'}</span>
+      ${me.club.free ? '<div class="price"><span class="num">Free</span><span>while Pokr is play money</span></div>' : `<div class="price"><span class="num">${money(C.club.priceCents)}</span><span>/ month</span></div>`}
       <ul class="perks"><li>Six table rooms, each with its own felt and walls</li><li>Three app themes</li><li>Cowboy hat, fedora and bandana, plus gold and white jackets</li><li>New looks added as we make them</li></ul>
-      ${member
+      ${me.club.free ? '<p class="wait">Everything below is yours to use.</p>' : member
         ? `<p class="wait">Renews ${new Date(me.club.renewsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.</p><button class="textbtn" id="club-cancel">Cancel membership</button>`
         : `<button class="btn primary" id="club-join">Get Pro Pass</button>`}
-      <p class="test">Test mode: nothing is charged yet.</p>
+      ${me.club.free ? '' : '<p class="test">Test mode: nothing is charged yet.</p>'}
     </section>
     <section class="panel">
       <h2>Table rooms</h2>
@@ -2531,7 +2531,7 @@ const CALL_ZONE = 0.07;
 function towerHTML(A) {
   return `<div class="tower" id="tower" role="slider" tabindex="0" aria-label="${A.currentBet === 0 ? 'Bet' : 'Raise'} amount" aria-valuemin="0" aria-valuemax="${A.maxTo}">
     <span class="tw-cap top">${A.potLimit ? 'Pot' : 'All in'}</span>
-    <div class="tw-track"><div class="tw-fill" id="tw-fill"></div><div class="tw-thumb" id="tw-thumb"><i></i><i></i><i></i></div></div>
+    <div class="tw-track"><div class="tw-fill" id="tw-fill"></div><div class="tw-thumb" id="tw-thumb"><i></i><i></i><i></i></div><span class="tw-amt" id="tw-amt"></span></div>
     <span class="tw-cap bot">${A.currentBet === 0 ? 'Bet' : 'Raise'}</span>
   </div>`;
 }
@@ -2567,6 +2567,7 @@ function setTower(v) {
   S.raiseTo = v || 0;
   const t = !v ? 0 : CALL_ZONE + (1 - CALL_ZONE) * (A.maxTo > A.minTo ? Math.pow((v - A.minTo) / (A.maxTo - A.minTo), 1 / TOWER_EASE) : 1);
   const tw = $('#tower');
+  const amt = $('#tw-amt'); if (amt) amt.textContent = v ? (v === A.maxTo && !A.potLimit ? 'All in' : fmt(v)) : '';
   if (tw) { tw.style.setProperty('--t', t.toFixed(4)); tw.setAttribute('aria-valuenow', v || 0); tw.setAttribute('aria-valuetext', v ? fmt(v) : 'No raise'); tw.classList.toggle('max', !!v && v === A.maxTo); tw.classList.toggle('up', !!v); }
   const b = $('#a-call');
   if (b) {
@@ -2735,3 +2736,5 @@ addEventListener('resize', () => { const w = isWide(); if (w !== wasWide && S.vi
 $('#conn').innerHTML = '<span>Connection lost. Reconnecting…</span><button id="conn-retry">Retry now</button>';
 $('#conn-retry').onclick = () => { if (ws && ws.readyState === 3) { clearTimeout(S.retryTimer); retry = 0; connect(); } };
 connect();
+// Free hosting sleeps after a quiet spell; while Pokr is open, check in every 4 minutes so a game never gets cut off.
+if (!PREVIEW) setInterval(() => { if (document.visibilityState === 'visible' || S.view === 'table') fetch('/?awake=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).catch(() => {}); }, 4 * 60000);
