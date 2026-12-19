@@ -2555,7 +2555,20 @@ function bindTower(T, A) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { setTower(S.raiseTo - T.bb < A.minTo ? 0 : S.raiseTo - T.bb); e.preventDefault(); }
   });
   setTower(S.raiseTo || 0);
+  fitTower();
 }
+// Keep the tower clear of your own cards (four of them in Omaha reach over to the right):
+// if they'd overlap, the tower gets just short enough to sit below them.
+function fitTower() {
+  const tw = $('#tower'), fan = document.querySelector('.sp-fan.myc');
+  if (!tw) return;
+  tw.style.height = '';
+  if (!fan) return;
+  const r = tw.getBoundingClientRect(), f = fan.getBoundingClientRect();
+  if (f.right <= r.left + 4 || f.bottom <= r.top) return;
+  tw.style.height = Math.max(104, Math.round(r.bottom - f.bottom - 6)) + 'px';
+}
+window.addEventListener('resize', () => fitTower());
 function setTower(v) {
   const T = S.table, A = T && T.actions;
   if (!A) return;
